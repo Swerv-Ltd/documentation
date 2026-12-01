@@ -56,6 +56,7 @@ Do not include replacement documents in this request.
 }
 ```
 
+- The first card-verification attempt uses the submitted DOB. Identity-source differences are reconciled only after a confirmed rejection; see [identity reconciliation](/customer/card-kyc#nigerian-identity-reconciliation).
 - Supply the confirmed DOB in `YYYY-MM-DD` format. Invalid calendar dates, future
   dates, and malformed values such as `1990-1001` return HTTP 400. Dates before 1900
   are not accepted.
