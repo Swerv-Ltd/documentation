@@ -45,7 +45,8 @@
             "group": "Card",
             "pages": [
               "card/introduction",
-              "card/transaction-reconciliation"
+              "card/transaction-reconciliation",
+              "card/restrictions"
             ]
           },
           {
