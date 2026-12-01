@@ -1,0 +1,64 @@
+---
+title: 'Merchant and Country Restrictions'
+description: 'Restricted merchant categories and countries for cards on the Miden issuing programme.'
+---
+
+This page covers cards issued through the Miden programme. Do not assume the same list applies to every Swervpay card product; contact Swervpay support to confirm the programme applicable to your integration.
+
+Source: [Miden’s restricted MCCs and countries](https://help.miden.co/article/restricted-mccs-countries). Last checked: **1 December 2026**. This is a dated reference; restrictions may change. Consult the linked source for updates.
+
+## Restricted merchant categories
+
+A merchant category code (MCC) describes a merchant’s business category. These restrictions concern categories, rather than a complete blacklist of individual merchant names.
+
+| MCC | Restricted category |
+| --- | --- |
+| `4829` | Money transfers |
+| `5966` | Outbound telemarketing sales |
+| `6051` | Non-bank currency and cryptocurrency purchases, money orders, traveller’s cheques, and debt repayments |
+| `6211` | Securities brokerage and dealing |
+| `7273` | Dating services |
+| `7297` | Massage establishments |
+| `7800` | US government-operated lotteries |
+| `7801` | US government-licensed online casinos |
+| `7802` | US government-licensed horse and dog racing |
+| `7995` | Betting and gambling, including lottery purchases, casino chips, and race wagers |
+| `6012` | Financial institution products, services, and debt payments |
+
+The source also restricts **ride-hailing services** and **home/business security**, but does not specify MCCs for them. No MCCs are inferred here.
+
+## Restricted countries and territories
+
+The programme’s published list contains the following 42 countries and territories. This is an issuing-programme restriction list, not a statement that every location is subject to the same legal sanctions.
+
+| Country or territory | Country or territory |
+| --- | --- |
+| Afghanistan | Maldives |
+| Algeria | Myanmar |
+| Belarus | Nicaragua |
+| Burundi | North Korea |
+| Central African Republic | Palestine |
+| Comoros | Russia |
+| Democratic Republic of the Congo | São Tomé and Príncipe |
+| Republic of the Congo | Serbia |
+| Cuba | Somalia |
+| The Gambia | South Sudan |
+| Guinea | Sudan |
+| Iran | Suriname |
+| Iraq | Svalbard and Jan Mayen |
+| Kazakhstan | Syria |
+| Kyrgyzstan | Tajikistan |
+| Lebanon | Togo |
+| Liberia | Tokelau |
+| Libya | Turkmenistan |
+| Ukraine | Uzbekistan |
+| Venezuela | Wallis and Futuna |
+| Yemen | Zimbabwe |
+
+The source does not define how a transaction’s country is determined or whether these restrictions also govern customer residency or onboarding. Confirm those questions with Swervpay support before committing to a customer market.
+
+## Merchant controls and declined payments
+
+[Merchant controls](/api-reference/cards/merchant-controls) operate on individual merchant IDs (MIDs), not MCCs. Adding a merchant to a card’s whitelist does not override programme restrictions. A merchant or country being absent from this page does not guarantee payment approval.
+
+For an unexpected decline, contact Swervpay support with the card ID, transaction reference, merchant name, amount, currency, and time. Do not include the full card number, CVV, PIN, or API credentials.
