@@ -5,6 +5,13 @@ description: 'Create virtual collection accounts and receive payments into custo
 
 The Collections API creates virtual accounts that businesses can use to receive payments and match incoming funds to customers. Use `NGN` for Naira virtual-account flows and `USD` for the Lead Bank-backed collection flow. [GBP and EUR collections](/collection/gbp-eur) are available in a limited production pilot and settle to the business USD wallet.
 
+| Request currency | Supported account type | Receiving details | Settlement |
+| --- | --- | --- | --- |
+| `NGN` | `DEFAULT` or `ONE_TIME` | Nigerian bank account details | NGN |
+| `USD` | `DEFAULT` | USD bank account details | Existing USD settlement settings |
+| `GBP` | `DEFAULT`, pilot only | Account number and sort code for Faster Payments | Business USD wallet |
+| `EUR` | `DEFAULT`, pilot only | IBAN and BIC for SEPA | Business USD wallet |
+
 ## Supported partners
 
 The currently supported account-issuing partners are:
@@ -98,6 +105,39 @@ USD account issuance can be asynchronous. If the customer is already approved, t
 ```
 
 Swervpay securely submits the required customer data for compliance review and issues the Lead Bank USD deposit account when the customer is approved.
+
+### GBP and EUR customer collections
+
+To issue a GBP or EUR collection account, send `POST /api/v1/collections` with your approved individual customer's `customer_id`, a unique `reference`, and `type: "DEFAULT"`. Use the same `additional_information` structure as the USD request above. Set `currency: "GBP"` for Faster Payments or `currency: "EUR"` for SEPA.
+
+```json GBP request body
+{
+  "customer_id": "cus_123456789",
+  "currency": "GBP",
+  "type": "DEFAULT",
+  "reference": "customer-gbp-2026-001",
+  "additional_information": {
+    "account_type": "INDIVIDUAL",
+    "employment_status": "EMPLOYED",
+    "account_designation": "PERSONAL",
+    "income_band": "UNDER_10000",
+    "source_of_income": "SALARY",
+    "document": {
+      "type": "NIN",
+      "number": "12345678901",
+      "issue_date": "2020-01-01",
+      "expiry_date": "2030-01-01",
+      "urls": ["https://example.com/document-front.jpg"]
+    },
+    "utility_bill": "https://example.com/utility-bill.pdf",
+    "bank_statement": "https://example.com/bank-statement.pdf"
+  }
+}
+```
+
+For EUR, change `currency` to `EUR`, use a distinct reference, and supply the customer's actual KYC information instead of the example values. Wait for `collection.created` or fetch the account until the bank details are confirmed. Use `collection_details.source_currency` to identify what the payer should send. The top-level `currency: "USD"` describes the wallet credit, not the receiving account.
+
+This API issues accounts for an approved individual customer, not in your company's legal name. See the [GBP and EUR settlement guide](/collection/gbp-eur) for fees, settlement timing, and webhook examples.
 
 ### 🔍 Get Collection Details
 Retrieve detailed information about a collection with its unique identifier using the [get](/api-reference/collections/get) collection endpoint.
