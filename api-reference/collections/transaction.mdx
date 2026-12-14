@@ -3,6 +3,8 @@ title: 'Get Collection Transactions'
 openapi: 'GET /collections/{id}/transactions'
 ---
 
+On a completed GBP or EUR collection, `currency` is `USD`, `amount` is the net USD credited, and `charges` is the Swervpay collection fee. The optional `conversion` object shows the original deposit and confirmed USD settlement before that fee.
+
 <RequestExample>
 
 ```bash cURL

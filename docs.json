@@ -53,6 +53,7 @@
             "group": "Collection",
             "pages": [
               "collection/introduction",
+              "collection/gbp-eur",
               "collection/country-availability"
             ]
           },

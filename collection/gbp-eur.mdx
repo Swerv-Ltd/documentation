@@ -1,0 +1,32 @@
+---
+title: 'GBP and EUR collections'
+description: 'Receive GBP or EUR by bank transfer and settle into your Swervpay USD wallet.'
+---
+
+<Note>
+GBP and EUR collections are in a limited production pilot. Contact Swervpay for availability before integrating. Account and customer eligibility still apply.
+</Note>
+
+| Receive | Bank transfer | Account details | Settle |
+| --- | --- | --- | --- |
+| GBP | Faster Payments | Account number and sort code | Business USD wallet |
+| EUR | SEPA | IBAN and BIC | Business USD wallet |
+
+GBP and EUR are receiving currencies, not separate wallet balances. Existing NGN and USD collection flows are unchanged.
+
+## Create an account
+
+1. Ensure you have an approved individual customer and a funded business USD wallet. The existing USD collection-account issuance fee applies.
+2. Take the request from [Create Collection](/api-reference/collections/create), including `customer_id` and the required `additional_information`. Set `currency` to `GBP` or `EUR`, use `type: "DEFAULT"`, and provide a unique `reference`. `ONE_TIME` accounts are not supported for these currencies.
+3. Send the request to `POST /api/v1/collections`. Wait for the [`collection.created` webhook](/webhooks/collection) or [retrieve the account](/api-reference/collections/get) until confirmed bank details are available. Do not send a transfer before those details are available. A failed request may send `collection.created.failed`.
+4. Share the returned account holder and banking details with the payer. Use `collection_details.source_currency` to identify which currency to send. The top-level `currency` is `USD` because it describes the settlement balance.
+
+The dashboard's **Collections** page can filter by **Receive currency** and show confirmed bank details and deposit history. Create GBP/EUR accounts through the API; the dashboard does not create them.
+
+## How settlement works
+
+Swervpay credits the business USD wallet only once the conversion is confirmed. The existing USD collection fee applies to the confirmed USD settlement amount after applicable conversion and network costs, and the net credit is rounded down to cents. Receipt of a bank transfer alone does not mean the wallet has been credited.
+
+For example, if a 100.00 GBP deposit converts to 125.00 USD after conversion costs and the business has a 1% collection fee, the USD wallet receives 123.75 USD. The rate and fee here are illustrative, not a quote.
+
+Use [`collection.completed`](/webhooks/collection) or [collection transactions](/api-reference/collections/transaction) to reconcile the original deposit, confirmed USD settlement before the Swervpay collection fee, and net credit. Use the transaction ID to deduplicate webhook deliveries.
