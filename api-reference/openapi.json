@@ -1508,7 +1508,7 @@
         "tags": [
           "collection"
         ],
-        "description": "Create collection",
+        "description": "Create a collection account. GBP and EUR are limited to the production pilot and settle to the business USD wallet.",
         "operationId": "createCollection",
         "requestBody": {
           "content": {
@@ -4522,6 +4522,9 @@
           "charges": {
             "type": "number"
           },
+          "conversion": {
+            "$ref": "#/components/schemas/TypesCollectionConversion"
+          },
           "created_at": {
             "type": "string",
             "format": "date-time"
@@ -4990,6 +4993,9 @@
           "bank_name": {
             "type": "string"
           },
+          "collection_details": {
+            "$ref": "#/components/schemas/TypesCollectionBankDetails"
+          },
           "created_at": {
             "type": "string",
             "format": "date-time"
@@ -5019,6 +5025,33 @@
             "type": "string",
             "format": "date-time"
           }
+        }
+      },
+      "TypesCollectionBankDetails": {
+        "type": "object",
+        "description": "Optional GBP/EUR receiving instructions. The wallet currency is USD. Bank fields are populated after issuance.",
+        "required": ["source_currency", "settlement_currency"],
+        "properties": {
+          "source_currency": { "type": "string", "enum": ["GBP", "EUR"] },
+          "settlement_currency": { "type": "string", "enum": ["USD"] },
+          "payment_rails": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "sort_code": { "type": "string", "description": "GBP sort code." },
+          "iban": { "type": "string", "description": "EUR IBAN." },
+          "bic": { "type": "string", "description": "EUR BIC." }
+        }
+      },
+      "TypesCollectionConversion": {
+        "type": "object",
+        "description": "Optional conversion details for a completed GBP or EUR deposit.",
+        "required": ["source_amount", "source_currency", "settlement_amount", "settlement_currency"],
+        "properties": {
+          "source_amount": { "type": "string", "description": "Original bank deposit as a decimal string." },
+          "source_currency": { "type": "string", "enum": ["GBP", "EUR"] },
+          "settlement_amount": { "type": "string", "description": "Confirmed USD amount before the Swervpay collection fee, as a decimal string." },
+          "settlement_currency": { "type": "string", "enum": ["USD"] }
         }
       },
       "TypesBusinessWebhook": {
@@ -5142,13 +5175,17 @@
         "type": "object",
         "properties": {
           "additional_information": {
-            "$ref": "#/components/schemas/TypesAdditionalInformation"
+            "description": "Required for USD, GBP and EUR collections.",
+            "allOf": [
+              { "$ref": "#/components/schemas/TypesAdditionalInformation" }
+            ]
           },
           "amount": {
             "type": "number"
           },
           "currency": {
-            "type": "string"
+            "type": "string",
+            "description": "Currency the customer sends: NGN, USD, GBP or EUR. GBP and EUR require pilot access and settle in USD."
           },
           "customer_id": {
             "type": "string"
@@ -5160,7 +5197,8 @@
             "type": "string"
           },
           "type": {
-            "type": "string"
+            "type": "string",
+            "description": "DEFAULT for permanent collections or ONE_TIME for dynamic NGN collections. USD, GBP and EUR require DEFAULT."
           }
         }
       },

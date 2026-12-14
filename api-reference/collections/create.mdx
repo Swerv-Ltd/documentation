@@ -3,7 +3,7 @@ title: 'Create Collection'
 openapi: 'POST /collections'
 ---
 
-Create a collection account for receiving payments. Collections support existing `NGN` virtual account flows and `USD` collection accounts.
+Create a collection account for receiving payments. Collections support existing `NGN` and `USD` accounts and [GBP and EUR accounts](/collection/gbp-eur) in a limited production pilot.
 
 ## NGN collection
 
@@ -68,3 +68,7 @@ The government-document type must be appropriate for the customer's KYC country.
 <Note>
 USD account issuance may complete asynchronously. Use the `collection.created` webhook to receive final bank details, or `collection.created.failed` to receive rejection reasons.
 </Note>
+
+## GBP and EUR collection accounts
+
+For an eligible pilot business, use the same approved individual customer and `additional_information` as above. Set `currency` to `GBP` or `EUR`, keep `type` as `DEFAULT`, and provide a unique `reference`. Both currencies settle into the existing business USD wallet. Read `collection_details.source_currency` before sharing account instructions. See [GBP and EUR collections](/collection/gbp-eur) for banking fields, fees, and settlement.

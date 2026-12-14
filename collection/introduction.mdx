@@ -3,7 +3,7 @@ title: 'Overview'
 description: 'Create virtual collection accounts and receive payments into customer-specific accounts.'
 ---
 
-The Collections API creates virtual accounts that businesses can use to receive payments and match incoming funds to customers. Use `NGN` for Naira virtual-account flows and `USD` for the Lead Bank-backed collection flow.
+The Collections API creates virtual accounts that businesses can use to receive payments and match incoming funds to customers. Use `NGN` for Naira virtual-account flows and `USD` for the Lead Bank-backed collection flow. [GBP and EUR collections](/collection/gbp-eur) are available in a limited production pilot and settle to the business USD wallet.
 
 ## Supported partners
 
@@ -25,7 +25,7 @@ To create a virtual account, use the [create](/api-reference/collections/create)
 </ParamField>
 
 <ParamField body="currency" type="string" required>
-  The three-letter ISO currency code in uppercase. Use `NGN` for Naira accounts and `USD` for USD collection accounts.
+  The three-letter ISO receiving currency code in uppercase. Use `NGN` for Naira accounts, `USD` for USD collections, or `GBP` or `EUR` if you have pilot access.
 </ParamField>
 
 <ParamField body="merchant_name" type="string">
@@ -45,7 +45,7 @@ Permanent NGN accounts created with `DEFAULT` are issued through Teerus Microfin
 </ParamField>
 
 <ParamField body="additional_information" type="object">
-  Required when `currency` is `USD`. This contains the customer's source-of-funds answers, government document, and supporting-document details. Country, residential address, date of birth, phone number, and country-specific identifier are taken from the customer's approved KYC profile.
+  Required when `currency` is `USD`, `GBP`, or `EUR`. This contains the customer's source-of-funds answers, government document, and supporting-document details. Country, residential address, date of birth, phone number, and country-specific identifier are taken from the customer's approved KYC profile.
 </ParamField>
 
 

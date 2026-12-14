@@ -16,6 +16,8 @@ Collection webhooks notify your application when a collection payment is complet
 
 For USD collection accounts, `collection.created` confirms that the customer's USD account has been issued and contains the final account details. `collection.created.failed` is sent when the account request is rejected or cannot be completed.
 
+For [GBP or EUR collections](/collection/gbp-eur), `collection.created` adds `data.collection_details` with `source_currency`, `settlement_currency`, and `payment_rails`. GBP details include `sort_code` alongside `data.account_number`; EUR details include `iban` and `bic`.
+
 ## Completed webhook event
 
 ```json collection.completed
@@ -36,6 +38,24 @@ For USD collection accounts, `collection.created` confirms that the customer's U
 }
 ```
 
+
+For completed GBP or EUR collections, the standard event additionally includes `data.currency: "USD"` and `data.conversion`. The example below shows only the settlement fields from `data`. The original and converted amounts in `conversion` are decimal strings.
+
+```json GBP settlement fields
+{
+  "currency": "USD",
+  "amount": 123.75,
+  "charges": 1.25,
+  "conversion": {
+    "source_amount": "100.00",
+    "source_currency": "GBP",
+    "settlement_amount": "125.00",
+    "settlement_currency": "USD"
+  }
+}
+```
+
+`amount` is the net USD credit, `charges` is the Swervpay collection fee, and `conversion.settlement_amount` is the confirmed USD amount before that fee. No completion event is emitted for receipt alone.
 
 ## Collection created event
 
