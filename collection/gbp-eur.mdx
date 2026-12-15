@@ -4,7 +4,7 @@ description: 'Receive GBP or EUR by bank transfer and settle into your Swervpay 
 ---
 
 <Note>
-GBP and EUR collections are in a limited production pilot. Contact Swervpay for availability before integrating. Account and customer eligibility still apply.
+For a company account, use **Collections → Company collection account** in the dashboard. For an individual customer, use **Create Virtual Account** or the API. See [account requests and eligibility](/collection/introduction) for fees and review steps.
 </Note>
 
 | Receive | Bank transfer | Account details | Settle |
@@ -14,14 +14,14 @@ GBP and EUR collections are in a limited production pilot. Contact Swervpay for 
 
 GBP and EUR are receiving currencies, not separate wallet balances. Existing NGN and USD collection flows are unchanged.
 
-## Create an account
+## Create an individual customer account by API
 
 1. Ensure you have an approved individual customer and a funded business USD wallet. The existing USD collection-account issuance fee applies.
 2. Take the request from [Create Collection](/api-reference/collections/create), including `customer_id` and the required `additional_information`. Set `currency` to `GBP` or `EUR`, use `type: "DEFAULT"`, and provide a unique `reference`. `ONE_TIME` accounts are not supported for these currencies.
 3. Send the request to `POST /api/v1/collections`. Wait for the [`collection.created` webhook](/webhooks/collection) or [retrieve the account](/api-reference/collections/get) until confirmed bank details are available. Do not send a transfer before those details are available. A failed request may send `collection.created.failed`.
 4. Share the returned account holder and banking details with the payer. Use `collection_details.source_currency` to identify which currency to send. The top-level `currency` is `USD` because it describes the settlement balance.
 
-The dashboard's **Collections** page can filter by **Receive currency** and show confirmed bank details and deposit history. Create GBP/EUR accounts through the API; the dashboard does not create them.
+In **Collections**, filter by **Receive currency** to see confirmed bank details and deposit history. The dashboard can also request a GBP or EUR account for a customer whose collection verification profile is already approved for your business.
 
 ## How settlement works
 
