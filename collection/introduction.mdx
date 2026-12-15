@@ -1,16 +1,31 @@
 ---
 title: 'Overview'
-description: 'Create virtual collection accounts and receive payments into customer-specific accounts.'
+description: 'Request an account for your company or create a virtual account for an individual customer.'
 ---
 
-The Collections API creates virtual accounts that businesses can use to receive payments and match incoming funds to customers. Use `NGN` for Naira virtual-account flows and `USD` for the Lead Bank-backed collection flow. [GBP and EUR collections](/collection/gbp-eur) are available in a limited production pilot and settle to the business USD wallet.
+Choose the account holder first. For **your company**, request USD, GBP or EUR in the dashboard using your approved business verification (KYB). For **an individual customer**, use the dashboard or the [Create Collection API](/api-reference/collections/create). Availability depends on business and customer eligibility.
+
+## Request an account for your company
+
+1. Sign in as the business owner. In **Collections**, select **Company collection account**. For USD, you can also select **Request USD business account** from **Wallets**. Both paths show the same USD request.
+2. Check the registered company name and issuance fee. Select **Request USD account**, **Request GBP account** or **Request EUR account** for the currency you want to receive. Request each currency separately.
+3. Reopen the same dialog to check progress. **Under review** means the request was received, not that bank details are ready. If asked for more information, select **Respond**, supply the requested details and select **Submit response**. Do not submit a second application.
+4. Once ready, use **View account** or **View wallet** to retrieve the confirmed account holder and bank details. Share only those details with the payer.
+
+Company requests are dashboard-only. Do not submit a director's customer ID to the Collections API to request a company account. Review-only requests are not charged at submission. The default company issuance fee is **20 USD per account**; check your displayed price before requesting.
+
+## Create an account for a customer
+
+In **Collections**, open **Create Virtual Account** and select the receiving currency and customer. For GBP or EUR, select one customer with an approved collection verification profile linked to your business. If the profile is missing, use the API instructions below to submit the required information. Ordinary customer KYC alone is not sufficient for this dashboard shortcut.
+
+Check the displayed fee and submit once. The default individual GBP/EUR issuance fee is **5 USD per account**, paid from your business USD wallet. If a request times out, check **Collections** before retrying.
 
 | Request currency | Supported account type | Receiving details | Settlement |
 | --- | --- | --- | --- |
 | `NGN` | `DEFAULT` or `ONE_TIME` | Nigerian bank account details | NGN |
 | `USD` | `DEFAULT` | USD bank account details | Existing USD settlement settings |
-| `GBP` | `DEFAULT`, pilot only | Account number and sort code for Faster Payments | Business USD wallet |
-| `EUR` | `DEFAULT`, pilot only | IBAN and BIC for SEPA | Business USD wallet |
+| `GBP` | `DEFAULT` | Account number and sort code for Faster Payments | Business USD wallet |
+| `EUR` | `DEFAULT` | IBAN and BIC for SEPA | Business USD wallet |
 
 ## Supported partners
 
@@ -21,7 +36,7 @@ The currently supported account-issuing partners are:
 - Lead Bank for USD collection accounts
 
 
-## Create Virtual Account
+## Create a customer account by API
 
 To create a virtual account, use the [create](/api-reference/collections/create) collection endpoint.
 
@@ -32,7 +47,7 @@ To create a virtual account, use the [create](/api-reference/collections/create)
 </ParamField>
 
 <ParamField body="currency" type="string" required>
-  The three-letter ISO receiving currency code in uppercase. Use `NGN` for Naira accounts, `USD` for USD collections, or `GBP` or `EUR` if you have pilot access.
+  The three-letter receiving currency code: `NGN`, `USD`, `GBP` or `EUR`.
 </ParamField>
 
 <ParamField body="merchant_name" type="string">
