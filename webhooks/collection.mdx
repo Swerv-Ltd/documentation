@@ -18,6 +18,8 @@ For USD collection accounts, `collection.created` confirms that the customer's U
 
 For [GBP or EUR collections](/collection/gbp-eur), `collection.created` adds `data.collection_details` with `source_currency`, `settlement_currency`, and `payment_rails`. GBP details include `sort_code` alongside `data.account_number`; EUR details include `iban` and `bic`.
 
+For [crypto deposits](/collection/crypto-deposits), `collection.created` includes `data.crypto_address` when a new customer address becomes ready. A `collection.completed` payment includes `data.crypto` with the asset, network, gross token amount and chain hash. Credit once per `data.id`, using the net USD `data.amount`. A wallet update is not a second payment.
+
 ## Completed webhook event
 
 ```json collection.completed
