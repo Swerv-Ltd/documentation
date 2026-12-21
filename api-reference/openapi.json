@@ -2100,7 +2100,7 @@
         "tags": [
           "customer"
         ],
-        "description": "create customers",
+        "description": "Create a customer with an email unique among active customers in this business.",
         "operationId": "customerCreate",
         "requestBody": {
           "content": {
@@ -2112,8 +2112,8 @@
           }
         },
         "responses": {
-          "200": {
-            "description": "OK",
+          "201": {
+            "description": "Customer created",
             "content": {
               "application/json": {
                 "schema": {
@@ -2138,6 +2138,21 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/UsererrorError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Email already in use. Verify the existing profile before reusing customer_id.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerEmailConflict"
+                },
+                "example": {
+                  "code": "CUSTOMER_EMAIL_EXISTS",
+                  "message": "A customer with this email already exists for your business.",
+                  "customer_id": "cus_AbCdEfGhIjKlMnOpQrSt"
                 }
               }
             }
@@ -2584,7 +2599,7 @@
         "tags": [
           "customer.update"
         ],
-        "description": "Update customer detail",
+        "description": "Update a customer's email or phone number. Keeping their own email is allowed.",
         "operationId": "customerUpdate",
         "parameters": [
           {
@@ -2632,6 +2647,21 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/UsererrorError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Email belongs to another customer in this business. No update was applied.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CustomerEmailConflict"
+                },
+                "example": {
+                  "code": "CUSTOMER_EMAIL_EXISTS",
+                  "message": "A customer with this email already exists for your business.",
+                  "customer_id": "cus_AbCdEfGhIjKlMnOpQrSt"
                 }
               }
             }
@@ -4330,6 +4360,29 @@
           }
         }
       },
+      "CustomerEmailConflict": {
+        "type": "object",
+        "required": [
+          "code",
+          "message",
+          "customer_id"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "enum": [
+              "CUSTOMER_EMAIL_EXISTS"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "customer_id": {
+            "type": "string",
+            "description": "Public ID of the active customer using this email in your business."
+          }
+        }
+      },
       "CustomerCreateInput": {
         "type": "object",
         "properties": {
@@ -4338,7 +4391,9 @@
             "description": "Customer residence country as an ISO 3166-1 alpha-2 code, for example NG, GH, GB, US, or BR."
           },
           "email": {
-            "type": "string"
+            "type": "string",
+            "format": "email",
+            "description": "Unique per business among active customers. Matching ignores case and surrounding whitespace."
           },
           "firstname": {
             "type": "string"
@@ -4349,7 +4404,13 @@
           "middlename": {
             "type": "string"
           }
-        }
+        },
+        "required": [
+          "firstname",
+          "lastname",
+          "country",
+          "email"
+        ]
       },
       "EnumWebhookEventTrigger": {
         "enum": [
@@ -4550,7 +4611,9 @@
         "type": "object",
         "properties": {
           "email": {
-            "type": "string"
+            "type": "string",
+            "format": "email",
+            "description": "Unique per business among active customers. Matching ignores case and surrounding whitespace."
           },
           "phone_number": {
             "type": "string"

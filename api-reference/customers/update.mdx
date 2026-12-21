@@ -3,7 +3,19 @@ title: 'Update Customer'
 openapi: 'POST /customers/{id}/update'
 ---
 
-{/* <Snippet file="authorization.mdx" /> */}
+Keeping the customer's current email is allowed. If the new email belongs to another active customer in your business, Swerv rejects the update. Matching ignores case and surrounding spaces.
+
+### Duplicate email (409)
+
+```json
+{
+  "code": "CUSTOMER_EMAIL_EXISTS",
+  "message": "A customer with this email already exists for your business.",
+  "customer_id": "cus_AbCdEfGhIjKlMnOpQrSt"
+}
+```
+
+The returned `customer_id` belongs to the **other profile**. The requested customer is unchanged. Check the email and correct it before retrying. Do not redirect the update to the returned ID.
 
 <RequestExample>
 

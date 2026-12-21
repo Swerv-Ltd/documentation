@@ -22,7 +22,7 @@ To add a new customer to your system, use the [create](/api-reference/customers/
   The customer's last name or surname. It must match the customer's government-issued identification for KYC purposes.
 </ParamField>
 
-<ParamField body="middlename" type="string" required>
+<ParamField body="middlename" type="string">
   The customer's middle name or initial. This can be used for additional verification and should match the customer's government-issued identification if provided.
 </ParamField>
 
@@ -48,6 +48,14 @@ Provide the customer's identity details. Use the returned customer ID in later c
   "email": "ada@example.com"
 }
 ```
+
+### Handling duplicate emails
+
+Each business can have one active customer per email address. Swerv ignores case and surrounding spaces, so `Ada@example.com` and ` ada@example.com ` match. Different businesses can use the same email independently.
+
+On creation, save the `id` from the `201 Created` response. If a [create](/api-reference/customers/create) or [update](/api-reference/customers/update) request returns `409 Conflict` with `CUSTOMER_EMAIL_EXISTS`, the `customer_id` identifies the existing profile in your business. No new profile is created or merged.
+
+Use [Get Customer](/api-reference/customers/get) to check the profile against your own records. Reuse the ID only for the same customer. An email match does not verify identity or imply KYC approval.
 
 ### 🔍 Get Customer Details
 Retrieve detailed information about a specific customer with their unique identifier using the [get](/api-reference/customers/get) customer endpoint.
