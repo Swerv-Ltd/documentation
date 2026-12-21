@@ -1,0 +1,111 @@
+---
+title: 'Crypto deposits'
+description: 'Collect USDT or USDC for an approved customer and reconcile the net USD settlement.'
+---
+
+Use this API to receive funds for a customer of your business. To fund your own business wallet, use the dashboard instead.
+
+Your business must be active and approved, with a USD wallet. The customer must belong to your business and have approved KYC. [Authenticate](/api-reference/authentication) in the same environment as the customer. Configure an HTTPS webhook for `collection.created` and `collection.completed` with a signing key.
+
+## 1. Choose the token and network
+
+| Token | Supported networks | Default if omitted |
+| --- | --- | --- |
+| USDT | TRC20, ERC20, BEP20, SOLANA, POLYGON, ARBITRUM | TRC20 |
+| USDC | BASE, BEP20, POLYGON, SOLANA, ERC20 | BASE |
+
+Send the network explicitly. The same address text can appear on multiple networks. Only use the exact token and network returned for this collection.
+
+## 2. Create or retrieve an address
+
+[Create a deposit address](/api-reference/collections/create-crypto-address) with your bearer token. Repeating the same customer, token and network returns the existing record.
+
+```http
+POST /api/v1/crypto/deposit-addresses
+Authorization: Bearer <access_token>
+Content-Type: application/json
+
+{"customer_id":"cus_example","currency":"USDT","network":"BEP20"}
+```
+
+An address may start in this state:
+
+```json
+{
+  "id": "wlt_example",
+  "customer_id": "cus_example",
+  "currency": "USDT",
+  "network": "BEP20",
+  "status": "PENDING"
+}
+```
+
+Save the returned `id` alongside the customer, token and network. This is the **collection ID**, not a payment ID.
+
+- **PENDING:** Wait for `collection.created` with the address record in `data.crypto_address`, or [list addresses](/api-reference/collections/list-crypto-addresses) using `GET /api/v1/crypto/deposit-addresses?customer_id=cus_example`. Match the saved ID. Use increasing delays between checks.
+- **ACTIVE:** Display the non-empty `address`, currency and network together. An active address is not a payment confirmation.
+- **DISABLED:** Do not accept deposits. Contact support with the collection ID.
+
+After a timeout, check the list before retrying. Fix invalid currency, network or customer details on HTTP 400. Check business eligibility on 403. For a persistent service error, share the collection ID with support, never your keys.
+
+## 3. Test in sandbox
+
+When simulation is enabled, use `https://sandbox.swervpay.co/api/v1` and a sandbox customer. Test addresses begin with `TEST_ONLY_`. **Never send real tokens to a test address.**
+
+[Simulate a deposit](/api-reference/collections/simulate-crypto-deposit) using the address record's `id`, not the address text:
+
+```http
+POST /api/v1/crypto/deposits/simulate
+Authorization: Bearer <sandbox_access_token>
+Content-Type: application/json
+
+{
+  "customer_id": "cus_example",
+  "collection_id": "wlt_example",
+  "amount": "100.00",
+  "reference": "test-order-001"
+}
+```
+
+Use a decimal string from 1 to 9999.999999, with up to six decimal places. Use a unique reference per business (1 to 64 letters, digits, underscores or hyphens). On a timeout retry the identical body. Reusing a reference with a different amount string or collection returns 409.
+
+```json
+{"status":"COMPLETED","reference":"test-order-001","transaction_id":"txn_example"}
+```
+
+The simulator uses a 1:1 rate for both assets and applies your sandbox fee. It credits only the sandbox USD ledger. It does not simulate blockchain confirmation times or move tokens. Match `transaction_id` to the webhook's `data.id`, not to the webhook reference.
+
+## 4. Reconcile a payment
+
+Use [collection webhooks](/webhooks/collection) for settlement. Verify the signature against the **raw request body** before processing. With a signing key, compare `v1` in `X-SWERV-Signature` with the hex HMAC-SHA256 of the timestamp, a period and the raw body, using your signing key. Check the timestamp against your replay window.
+
+Example `collection.completed` (selected fields, illustrative 1.5% fee):
+
+```json
+{
+  "event": "collection.completed",
+  "data": {
+    "id": "txn_example",
+    "business_id": "bsn_example",
+    "collection_id": "wlt_example",
+    "customer_id": "cus_example",
+    "reference": "ref_example",
+    "status": "COMPLETED",
+    "type": "CREDIT",
+    "currency": "USD",
+    "amount": 98.50,
+    "charges": 1.50,
+    "crypto": {
+      "asset": "USDT",
+      "network": "BEP20",
+      "gross_amount": "100.00",
+      "tx_hash": "example-chain-hash"
+    }
+  }
+}
+```
+
+1. Match your business and the saved collection, customer, asset and network. Business-owned deposits do not include a customer ID. Do not infer the customer from an address or amount.
+2. Record the payment and credit your customer **once** using a unique key on your business and `data.id`. A collection can receive multiple payments. Webhook deliveries may repeat or arrive out of order.
+3. `crypto.gross_amount` is the token amount as a decimal string. `amount` is the net USD credit after conversion and `charges` is the USD fee. Do not deduct it again. Live USDC conversion and business pricing can differ from the example.
+4. Return HTTP 200 after safely recording the event. A `wallet.updated` event reflects the settlement, not another customer payment. For a missing event, check webhook logs and [transactions](/transaction/introduction) before requesting redelivery.

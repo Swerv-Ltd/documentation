@@ -53,6 +53,7 @@
             "group": "Collection",
             "pages": [
               "collection/introduction",
+              "collection/crypto-deposits",
               "collection/gbp-eur",
               "collection/country-availability"
             ]
@@ -161,6 +162,9 @@
               "api-reference/collections/get-all-collections",
               "api-reference/collections/get",
               "api-reference/collections/create",
+              "api-reference/collections/create-crypto-address",
+              "api-reference/collections/list-crypto-addresses",
+              "api-reference/collections/simulate-crypto-deposit",
               "api-reference/collections/transaction",
               "api-reference/collections/credit"
             ]
