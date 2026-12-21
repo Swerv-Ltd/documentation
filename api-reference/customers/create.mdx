@@ -3,7 +3,21 @@ title: 'Create Customer'
 openapi: 'POST /customers'
 ---
 
-{/* <Snippet file="authorization.mdx" /> */}
+On success, Swerv returns `201 Created`. Save the customer's `id` for future requests.
+
+Each email must be unique among active customers in your business. Matching ignores case and surrounding spaces. Other businesses can use the same email.
+
+### Duplicate email (409)
+
+```json
+{
+  "code": "CUSTOMER_EMAIL_EXISTS",
+  "message": "A customer with this email already exists for your business.",
+  "customer_id": "cus_AbCdEfGhIjKlMnOpQrSt"
+}
+```
+
+If a request times out and a retry returns this response, use [Get Customer](/api-reference/customers/get) with `customer_id`. Confirm the profile belongs to the same customer before reusing the ID. Do not keep retrying the same email. The conflict does not create another customer or verify identity.
 
 <RequestExample>
 
