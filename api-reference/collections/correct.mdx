@@ -1,0 +1,27 @@
+---
+title: 'Submit account details'
+openapi: 'PATCH /collections/{id}/requirements'
+---
+
+[Fetch the current requirements](/api-reference/collections/requirements) first. Submit all requested fields together using the returned revision. This updates the original application and keeps its fee reservation. A successful submission can still be under review.
+
+```json
+{
+  "revision": "example-revision",
+  "answers": { "tax_number": "EX123456" }
+}
+```
+
+Send string values in `answers`. Use the exact value from `options` when present.
+
+| Field | Format |
+| --- | --- |
+| `tax_number` | Customer’s tax identification number, including leading zeros |
+| `place_of_birth`, `nationalities` | Country code for birth, comma-separated country codes for citizenships |
+| `acting_as_intermediary` | `yes` or `no` |
+| `most_recent_occupation` | Six-digit occupation code |
+| `employment_status`, `source_of_funds`, `account_purpose`, `expected_monthly_payments_usd` | One of the returned options |
+| `proof_of_address` | Short-lived HTTPS URL to the requested evidence, such as a recent utility bill or bank statement |
+| `government_id_document` | Supply a top-level `document` instead of an answer for this field. Include `type`, `number`, `issue_date`, `expiry_date` (dates as YYYY-MM-DD) and `urls` (secure front image, then back if required). |
+
+On **409**, timeout or an unclear result, fetch the current requirements before trying again. On **422**, check the values and document format. Never repeat the create request to submit corrections. Keep answers and document links out of logs.

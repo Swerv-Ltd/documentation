@@ -5,6 +5,8 @@ openapi: 'POST /collections'
 
 Create a customer collection account in `NGN`, `USD`, `GBP` or `EUR`. To receive payments in your company's name, use the [company request flow](/collection/introduction#request-an-account-for-your-company) in the dashboard instead.
 
+If an individual USD request needs [additional details](/api-reference/collections/requirements), update the existing request without creating another account.
+
 ## NGN collection
 
 Use `NGN` collections for Naira virtual accounts. `ONE_TIME` dynamic accounts are issued through VFD Microfinance Bank and require an `amount`. `DEFAULT` permanent accounts are issued through Teerus Microfinance Bank and require a `customer_id`.
