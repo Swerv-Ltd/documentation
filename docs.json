@@ -161,6 +161,8 @@
             "pages": [
               "api-reference/collections/get-all-collections",
               "api-reference/collections/get",
+              "api-reference/collections/requirements",
+              "api-reference/collections/correct",
               "api-reference/collections/create",
               "api-reference/collections/create-crypto-address",
               "api-reference/collections/list-crypto-addresses",

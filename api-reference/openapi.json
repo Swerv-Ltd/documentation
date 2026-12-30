@@ -1872,6 +1872,105 @@
         }
       }
     },
+    "/collections/{id}/requirements": {
+      "get": {
+        "tags": [
+          "collection"
+        ],
+        "operationId": "getCollectionRequirements",
+        "summary": "Check account requirements",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current review",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountRequirements"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Individual request unavailable"
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "collection"
+        ],
+        "operationId": "patchCollectionRequirements",
+        "summary": "Update account requirements",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Current review",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AccountRequirements"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Individual request unavailable"
+          },
+          "409": {
+            "description": "Refresh requirements"
+          },
+          "422": {
+            "description": "Check values and document format"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "revision": {
+                    "type": "string"
+                  },
+                  "answers": {
+                    "type": "object",
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  },
+                  "document": {
+                    "$ref": "#/components/schemas/TypesDocument"
+                  }
+                },
+                "required": [
+                  "revision"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
     "/collections/{id}/credit": {
       "post": {
         "tags": [
@@ -4437,6 +4536,12 @@
           "collection.failed",
           "collection.notification",
           "collection.updated",
+          "collection.action_required",
+          "collection.under_review",
+          "collection.approved",
+          "collection.rejected",
+          "collection.deposit_ready",
+
           "customer.created",
           "customer.kyc.updated",
           "customer.updated",
@@ -5363,9 +5468,90 @@
           }
         }
       },
+      "AccountRequirements": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "customer_id": {
+            "type": "string"
+          },
+          "opened": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ACTION_REQUIRED",
+              "UNDER_REVIEW",
+              "APPROVED",
+              "DEPOSIT_READY",
+              "REJECTED"
+            ]
+          },
+          "revision": {
+            "type": "string"
+          },
+          "requirements": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string"
+                },
+                "question": {
+                  "type": "string"
+                },
+                "options": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "field",
+                "question"
+              ]
+            }
+          }
+        },
+        "required": [
+          "id",
+          "customer_id",
+          "status",
+          "requirements"
+        ]
+      },
       "TypesBusinessWallet": {
         "type": "object",
         "properties": {
+          "issuance": {
+            "type": "object",
+            "properties": {
+              "stage": {
+                "type": "string"
+              },
+              "code": {
+                "type": "string"
+              },
+              "deposit_ready": {
+                "type": "boolean"
+              },
+              "requirements": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "requirements_revision": {
+                "type": "string"
+              }
+            }
+          },
           "account_name": {
             "type": "string"
           },

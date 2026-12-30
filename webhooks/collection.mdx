@@ -14,6 +14,16 @@ Collection webhooks notify your application when a collection payment is complet
 - `collection.notification`
 - `collection.updated`
 
+Individual USD account reviews also support these optional events. Existing subscriptions and payment events continue to work.
+
+- `collection.action_required` — [fetch the outstanding questions](/api-reference/collections/requirements).
+- `collection.under_review` — wait for the verification decision.
+- `collection.approved` — the request was approved.
+- `collection.rejected` — the request was rejected.
+- `collection.deposit_ready` — the account can receive deposits.
+
+Use the collection ID to refresh the latest state. If you subscribe to both the existing and new events, process each account transition once. A readiness event does not confirm receipt of funds.
+
 For USD collection accounts, `collection.created` confirms that the customer's USD account has been issued and contains the final account details. `collection.created.failed` is sent when the account request is rejected or cannot be completed.
 
 For [GBP or EUR collections](/collection/gbp-eur), `collection.created` adds `data.collection_details` with `source_currency`, `settlement_currency`, and `payment_rails`. GBP details include `sort_code` alongside `data.account_number`; EUR details include `iban` and `bic`.

@@ -1,0 +1,31 @@
+---
+title: 'Check account requirements'
+openapi: 'GET /collections/{id}/requirements'
+---
+
+For a live individual USD account request, use the original collection ID (`wlt_…`). Your existing create and status calls continue to work. No new field is mandatory for all customers.
+
+When more information is needed, Swervpay emails the business contact. An authorized team member can open **Collections → Virtual accounts**, select the request and submit the outstanding details. Never email identity documents or tax numbers.
+
+| Status | What to do |
+| --- | --- |
+| `ACTION_REQUIRED` | Collect the requested answers and [submit them once](/api-reference/collections/correct) against this revision. |
+| `UNDER_REVIEW` | Wait for an update. No answers are currently requested. |
+| `APPROVED` | The account is issued. Wait for deposit readiness before directing funds to it. |
+| `DEPOSIT_READY` | Retrieve the account details and share the receiving instructions. |
+| `REJECTED` | The request has ended. Check the failure notification before taking further action. |
+
+The review status is separate from the wallet status. The existing collection response can also include `issuance.requirements` (field names) and `issuance.requirements_revision`. Use this endpoint for questions and allowed values. [Collection webhooks](/webhooks/collection) can signal changes.
+
+```json
+{
+  "id": "wlt_example",
+  "customer_id": "cus_example",
+  "status": "ACTION_REQUIRED",
+  "revision": "example-revision",
+  "requirements": [
+    { "field": "tax_number", "question": "Customer tax identification number" }
+  ],
+  "opened": "2026-10-14T09:20:00Z"
+}
+```
