@@ -68,6 +68,8 @@ The government-document type must be appropriate for the customer's KYC country.
 </Note>
 
 <Note>
+For a new non-US individual profile, you can include the customer’s tax identification number as a string in `additional_information.tax_number` where applicable. It remains optional.
+
 USD account issuance may complete asynchronously. Use the `collection.created` webhook to receive final bank details, or `collection.created.failed` to receive rejection reasons.
 </Note>
 

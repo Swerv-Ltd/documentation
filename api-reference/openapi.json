@@ -4536,6 +4536,12 @@
           "collection.failed",
           "collection.notification",
           "collection.updated",
+          "collection.action_required",
+          "collection.under_review",
+          "collection.approved",
+          "collection.rejected",
+          "collection.deposit_ready",
+
           "customer.created",
           "customer.kyc.updated",
           "customer.updated",
